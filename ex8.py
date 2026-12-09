@@ -40,6 +40,3 @@ model.fit(X_train, Y_train[:500], epochs=2)
 
 # Evaluate
 model.evaluate(X_test, Y_test[:100])
-
-
-
