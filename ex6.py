@@ -1,42 +1,42 @@
 
-import tensorflow as tf
 import matplotlib.pyplot as plt
+from sklearn.datasets import load_digits
 from tensorflow.keras import Sequential
 from tensorflow.keras.layers import Conv2D, MaxPooling2D, Flatten, Dense
 
-# Load MNIST dataset
-(X_train, Y_train), (X_test, Y_test) = tf.keras.datasets.mnist.load_data()
+# Load dataset
+digits = load_digits()
+X = digits.images.reshape(-1, 8, 8, 1) / 16.0
+Y = digits.target
 
-# Reshape and normalize images
-X_train = X_train.reshape(-1, 28, 28, 1) / 255.0
-X_test = X_test.reshape(-1, 28, 28, 1) / 255.0
+# Split dataset
+X_train, X_test = X[:1400], X[1400:]
+Y_train, Y_test = Y[:1400], Y[1400:]
 
 # Create CNN model
 model = Sequential([
-    Conv2D(32, (3, 3), activation='relu', input_shape=(28, 28, 1)),
-    MaxPooling2D((2, 2)),
+    Conv2D(16, (3,3), activation='relu', input_shape=(8,8,1)),
+    MaxPooling2D((2,2)),
     Flatten(),
-    Dense(128, activation='relu'),
+    Dense(64, activation='relu'),
     Dense(10, activation='softmax')
 ])
 
-# Compile model
+# Compile and train
 model.compile(optimizer='adam',
               loss='sparse_categorical_crossentropy',
               metrics=['accuracy'])
 
-# Train model
-model.fit(X_train, Y_train, epochs=5)
+model.fit(X_train, Y_train, epochs=10)
 
-# Evaluate model
+# Evaluate
 loss, accuracy = model.evaluate(X_test, Y_test)
-print("Test Accuracy:", accuracy)
+print("Accuracy:", accuracy)
 
-# Predict an image
-prediction = model.predict(X_test[:1])
-print("Predicted Digit:", prediction.argmax())
+# Predict
+p = model.predict(X_test[:1])
+print("Predicted Digit:", p.argmax())
 
 # Display image
-plt.imshow(X_test[0].reshape(28, 28), cmap='gray')
-plt.title("Predicted Digit: " + str(prediction.argmax()))
+plt.imshow(X_test[0].reshape(8,8), cmap='gray')
 plt.show()
