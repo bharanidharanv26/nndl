@@ -16,7 +16,7 @@ vector.adapt(X)
 # Create RNN model
 model = Sequential([
     vector,
-    Embedding(vector.vocabulary_size(), 16),
+    Embedding(vector.vocabulary_size(), 16, mask_zero=True),
     SimpleRNN(16),
     Dense(1, activation="sigmoid")
 ])
