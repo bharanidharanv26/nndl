@@ -31,8 +31,8 @@ model.compile(optimizer='adam',
 model.fit(X_train, Y_train, epochs=10)
 
 # Evaluate and predict
-print("Accuracy:", model.evaluate(X_test, Y_test)[1])
-print("Prediction:", model.predict(X_test[:1]).argmax())
+print("Accuracy:", model.evaluate(X_test, Y_test))
+print("Prediction:", model.predict(X_test))
 
 # Display image
 plt.imshow(X_test[0].reshape(8,8), cmap='gray')
