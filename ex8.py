@@ -1,39 +1,31 @@
 
-import tensorflow as tf
 from sklearn.datasets import load_digits
-from tensorflow.keras.models import Sequential
-from tensorflow.keras.layers import GlobalAveragePooling2D, Dense
-from tensorflow.keras.applications import MobileNetV2
+from tensorflow.keras import Sequential
+from tensorflow.keras.layers import Dense
 
 # Load dataset
-digits = load_digits()
-X = digits.images[:500]
-Y = digits.target[:500]
+d = load_digits()
+X = d.images.reshape(-1,64) / 16.0
+Y = d.target
 
-# Convert images to RGB and resize
-X = tf.convert_to_tensor(X[..., None])
-X = tf.image.grayscale_to_rgb(X)
-X = tf.image.resize(X, (96, 96))
-X = tf.keras.applications.mobilenet_v2.preprocess_input(X * (255.0 / 16.0))
+# Split digits
+X1, Y1 = X[Y<5], Y[Y<5]
+X2, Y2 = X[Y>=5], Y[Y>=5]-5
 
-# Load pretrained model
-base = MobileNetV2(weights='imagenet', include_top=False,
-                   input_shape=(96, 96, 3))
+# Train old model
+base = Sequential([Dense(32, activation='relu', input_shape=(64,))])
+model1 = Sequential([base, Dense(5, activation='softmax')])
+model1.compile(optimizer='adam', loss='sparse_categorical_crossentropy')
+model1.fit(X1, Y1, epochs=10, verbose=0)
+
+# Freeze and reuse
 base.trainable = False
+model2 = Sequential([base, Dense(5, activation='softmax')])
+model2.compile(optimizer='adam', loss='sparse_categorical_crossentropy',
+               metrics=['accuracy'])
 
-# Create model
-model = Sequential([
-    base,
-    GlobalAveragePooling2D(),
-    Dense(10, activation='softmax')
-])
-
-# Compile and train
-model.compile(optimizer='adam',
-              loss='sparse_categorical_crossentropy',
-              metrics=['accuracy'])
-
-model.fit(X, Y, epochs=2)
+# Train new model
+model2.fit(X2, Y2, epochs=10, verbose=0)
 
 # Evaluate
-model.evaluate(X, Y)
+model2.evaluate(X2, Y2)
