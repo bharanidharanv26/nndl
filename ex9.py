@@ -1,41 +1,36 @@
 
-import tensorflow as tf
 from sklearn.datasets import load_digits
-from tensorflow.keras.models import Sequential
-from tensorflow.keras.layers import GlobalAveragePooling2D, Dense
-from tensorflow.keras.applications import VGG16
-from tensorflow.keras.applications.vgg16 import preprocess_input
+from tensorflow.keras import Sequential
+from tensorflow.keras.layers import Dense
 
 # Load dataset
-digits = load_digits()
-X = digits.images[:500]
-Y = digits.target[:500]
+d = load_digits()
+X = d.images.reshape(-1, 64) / 16.0
+Y = d.target
 
-# Convert to RGB and resize
-X = tf.convert_to_tensor(X[..., None])
-X = tf.image.grayscale_to_rgb(X)
-X = tf.image.resize(X, (96, 96))
-X = preprocess_input(X * (255.0 / 16.0))
+# Split digits
+X1, Y1 = X[Y < 5], Y[Y < 5]
+X2, Y2 = X[Y >= 5], Y[Y >= 5] - 5
 
-# Load pretrained VGG16
-base = VGG16(weights='imagenet', include_top=False,
-              input_shape=(96, 96, 3))
-base.trainable = False
-
-# Create model
-model = Sequential([
-    base,
-    GlobalAveragePooling2D(),
-    Dense(10, activation='softmax')
+# Pre-train model
+base = Sequential([
+    Dense(32, activation='relu', input_shape=(64,)),
+    Dense(5, activation='softmax')
 ])
 
-# Compile model
+base.compile(optimizer='adam',
+             loss='sparse_categorical_crossentropy')
+base.fit(X1, Y1, epochs=10, verbose=0)
+
+# Fine-tuning model
+base.trainable = True
+model = Sequential([base])
 model.compile(optimizer='adam',
               loss='sparse_categorical_crossentropy',
               metrics=['accuracy'])
 
-# Train model
-model.fit(X, Y, epochs=2)
+# Train on new digits
+model.fit(X2, Y2, epochs=10, verbose=0)
 
-# Evaluate model
-model.evaluate(X, Y)
+# Evaluate
+model.evaluate(X2, Y2)
