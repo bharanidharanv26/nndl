@@ -1,6 +1,7 @@
 
 import matplotlib.pyplot as plt
 from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
 from tensorflow.keras import Sequential
 from tensorflow.keras.layers import Conv2D, MaxPooling2D, Flatten, Dense
 
@@ -10,8 +11,9 @@ X = digits.images.reshape(-1, 8, 8, 1) / 16.0
 Y = digits.target
 
 # Split dataset
-X_train, X_test = X[:1400], X[1400:]
-Y_train, Y_test = Y[:1400], Y[1400:]
+X_train, X_test, Y_train, Y_test = train_test_split(
+    X, Y, test_size=0.2, random_state=42
+)
 
 # Create CNN model
 model = Sequential([
@@ -22,18 +24,19 @@ model = Sequential([
     Dense(10, activation='softmax')
 ])
 
-# Compile and train
+# Compile model
 model.compile(optimizer='adam',
               loss='sparse_categorical_crossentropy',
               metrics=['accuracy'])
 
+# Train model
 model.fit(X_train, Y_train, epochs=10)
 
-# Evaluate
+# Evaluate model
 loss, accuracy = model.evaluate(X_test, Y_test)
 print("Accuracy:", accuracy)
 
-# Predict
+# Predict digit
 p = model.predict(X_test[:1])
 print("Predicted Digit:", p.argmax())
 
